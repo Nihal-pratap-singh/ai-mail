@@ -2,7 +2,6 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const path = require('path');
 
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
@@ -48,38 +47,12 @@ connectDB();
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 
-// Frontend build path
-const clientBuildPath = path.join(__dirname, '..', 'client', 'dist');
-
-// Serve frontend static files
-app.use(express.static(clientBuildPath));
-
-// Frontend fallback (Express 5 compatible)
-app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) {
-        return next();
-    }
-
-    res.sendFile(
-        path.join(clientBuildPath, 'index.html'),
-        (err) => {
-            if (err) {
-                next(err);
-            }
-        }
-    );
-});
-
 // API 404 handler
-app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) {
-        return res.status(404).json({
-            success: false,
-            message: `API route not found: ${req.originalUrl}`
-        });
-    }
-
-    next();
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `API route not found: ${req.originalUrl}`
+    });
 });
 
 // Global error handler
