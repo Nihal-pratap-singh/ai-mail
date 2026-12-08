@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -33,7 +32,9 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin: process.env.FRONTEND_URL || true,
+    origin: process.env.FRONTEND_URL
+        ? process.env.FRONTEND_URL.replace(/\/$/, '')
+        : true,
     credentials: true
 }));
 
@@ -42,6 +43,19 @@ app.use(express.urlencoded({ extended: true }));
 
 // Connect MongoDB
 connectDB();
+
+// Root route
+app.get('/', (req, res) => {
+    res.json({
+        success: true,
+        message: 'AI Mail API is running 🚀'
+    });
+});
+
+// Health check
+app.get('/api/health', (req, res) => {
+    res.json({ success: true, status: 'OK' });
+});
 
 // API Routes
 app.use('/api/auth', authRoutes);
